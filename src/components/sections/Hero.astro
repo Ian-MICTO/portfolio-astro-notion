@@ -1,0 +1,32 @@
+---
+import { getHero } from '@/lib/notion';
+
+const hero = await getHero('home');
+---
+
+<section id="home" class="scroll-mt-16 py-12 md:scroll-mt-8 md:py-16">
+	<div class="space-y-6">
+		<div class="space-y-2">
+			<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+				My Portfolio
+			</h1>
+			<p class="max-w-xl text-base text-muted-foreground">
+				Simple portfolio powered by Astro & Notion.
+			</p>
+		</div>
+
+		{hero?.imageUrl ? (
+			<div class="overflow-hidden rounded-lg border border-border bg-muted">
+				<img
+					src={hero.imageUrl}
+					alt={hero.sectionId || 'Portfolio hero'}
+					class="max-h-[480px] w-full object-cover"
+				/>
+			</div>
+		) : (
+			<div class="flex h-64 items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
+				Add a row in Notion &ldquo;heroes&rdquo; (SectionId: home) to display your hero image.
+			</div>
+		)}
+	</div>
+</section>

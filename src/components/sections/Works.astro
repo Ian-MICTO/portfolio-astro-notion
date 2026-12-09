@@ -1,0 +1,29 @@
+---
+import { getWorks } from '@/lib/notion';
+import WorkCard from '@/components/WorkCard';
+
+const works = await getWorks();
+---
+
+<section id="works" class="scroll-mt-16 border-t border-border py-12 md:scroll-mt-8 md:py-16">
+	<div class="mb-6 flex items-baseline justify-between gap-4">
+		<h2 class="text-xl font-semibold tracking-tight">Works</h2>
+		{works.length > 0 && (
+			<span class="text-xs text-muted-foreground">
+				{works.length} {works.length === 1 ? 'item' : 'items'}
+			</span>
+		)}
+	</div>
+
+	{works.length > 0 ? (
+		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+			{works.map((work) => (
+				<WorkCard work={work} />
+			))}
+		</div>
+	) : (
+		<p class="text-sm text-muted-foreground">
+			No works yet. Add rows to your Notion &ldquo;works&rdquo; database.
+		</p>
+	)}
+</section>

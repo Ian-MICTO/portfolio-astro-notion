@@ -1,0 +1,23 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import About from '@/components/sections/About.astro';
+import Info from '@/components/sections/Info.astro';
+import Style from '@/components/sections/Style.astro';
+import Works from '@/components/sections/Works.astro';
+import Contact from '@/components/sections/Contact.astro';
+import Comments from '@/components/sections/Comments.astro';
+import { getSections, isSectionEnabled } from '@/lib/notion';
+
+const sections = await getSections();
+---
+
+<Layout title="Portfolio" sections={sections}>
+	{isSectionEnabled(sections, 'home') && <Hero />}
+	{isSectionEnabled(sections, 'about') && <About />}
+	{isSectionEnabled(sections, 'info') && <Info />}
+	{isSectionEnabled(sections, 'style') && <Style />}
+	{isSectionEnabled(sections, 'works') && <Works />}
+	{isSectionEnabled(sections, 'contact') && <Contact />}
+	{isSectionEnabled(sections, 'comments') && <Comments />}
+</Layout>

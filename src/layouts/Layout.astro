@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import Sidebar from '@/components/Sidebar';
+import { DEFAULT_SECTIONS } from '@/lib/notion';
+import type { SectionConfig } from '@/types/portfolio';
+
+interface Props {
+	title?: string;
+	description?: string;
+	sections?: SectionConfig[];
+}
+
+const {
+	title = 'Portfolio',
+	description = 'Personal portfolio powered by Astro & Notion',
+	sections = DEFAULT_SECTIONS,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+	</head>
+	<body class="min-h-screen bg-background text-foreground antialiased">
+		<div class="flex min-h-screen flex-col md:flex-row">
+			<Sidebar client:load sections={sections} />
+			<main class="min-w-0 flex-1 px-6 md:px-12">
+				<div class="mx-auto max-w-4xl">
+					<slot />
+				</div>
+			</main>
+		</div>
+	</body>
+</html>

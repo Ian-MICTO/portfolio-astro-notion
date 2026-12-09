@@ -1,0 +1,64 @@
+---
+import { getContents, getHero } from '@/lib/notion';
+
+const [contents, aboutHero] = await Promise.all([
+	getContents(),
+	getHero('about'),
+]);
+---
+
+<section id="about" class="scroll-mt-16 border-t border-border py-12 md:scroll-mt-8 md:py-16">
+	<div class="mb-6 flex items-baseline justify-between gap-4">
+		<h2 class="text-xl font-semibold tracking-tight">About</h2>
+		{contents.length > 0 && (
+			<span class="text-xs text-muted-foreground">
+				{contents.length} {contents.length === 1 ? 'entry' : 'entries'}
+			</span>
+		)}
+	</div>
+
+	{aboutHero?.imageUrl && (
+		<div class="mb-6 overflow-hidden rounded-lg border border-border bg-muted">
+			<img
+				src={aboutHero.imageUrl}
+				alt="About"
+				loading="lazy"
+				class="max-h-80 w-full object-cover"
+			/>
+		</div>
+	)}
+
+	{contents.length > 0 ? (
+		<div class="grid gap-5 sm:grid-cols-2">
+			{contents.map((item) => (
+				<article class="flex flex-col gap-3 rounded-lg border border-border bg-background p-5">
+					<div class="flex items-center justify-between gap-2">
+						<h3 class="text-sm font-semibold text-foreground">{item.name}</h3>
+						{item.tag && (
+							<span class="rounded bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+								{item.tag}
+							</span>
+						)}
+					</div>
+					{item.content && (
+						<p class="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+							{item.content}
+						</p>
+					)}
+					{item.imageUrl && (
+						<img
+							src={item.imageUrl}
+							alt={item.name}
+							loading="lazy"
+							class="mt-1 aspect-video w-full rounded border border-border object-cover"
+						/>
+					)}
+				</article>
+			))}
+		</div>
+	) : (
+		<p class="text-sm text-muted-foreground">
+			No entries yet. Add rows to your Notion &ldquo;contents&rdquo; database to populate About.
+		</p>
+	)}
+</section>
