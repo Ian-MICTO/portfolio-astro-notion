@@ -4,8 +4,11 @@ import { getHero } from '@/lib/notion';
 const hero = await getHero('home');
 ---
 
-<section id="home" class="scroll-mt-16 py-12 md:scroll-mt-8 md:py-16">
-	<div class="space-y-6">
+<section
+	id="home"
+	class="flex min-h-screen w-full min-w-full shrink-0 scroll-mt-16 flex-col justify-center px-6 py-12 md:h-screen md:scroll-mt-0 md:overflow-y-auto md:border-r md:border-border md:px-12 md:py-10 md:last:border-r-0"
+>
+	<div class="mx-auto w-full max-w-4xl space-y-6">
 		<div class="space-y-2">
 			<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
 				My Portfolio

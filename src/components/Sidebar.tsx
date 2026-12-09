@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType, type MouseEvent } from 'react';
 import {
   Briefcase,
   Home,
@@ -37,7 +37,7 @@ export default function Sidebar({ sections }: SidebarProps) {
     visibleSections[0]?.id ?? 'home',
   );
 
-  // Track currently visible section on scroll
+  // Track currently visible section on scroll (horizontal on desktop, vertical on mobile)
   useEffect(() => {
     const ids = visibleSections.map((s) => s.id);
     const elements = ids
@@ -46,25 +46,51 @@ export default function Sidebar({ sections }: SidebarProps) {
 
     if (elements.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    const mq = window.matchMedia('(min-width: 768px)');
+    let observer: IntersectionObserver | null = null;
 
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id as SectionId);
-        }
-      },
-      {
-        rootMargin: '-20% 0px -60% 0px',
-        threshold: [0, 0.25, 0.5, 0.75, 1],
-      },
-    );
+    const setupObserver = () => {
+      observer?.disconnect();
+      const isDesktop = mq.matches;
+      const scrollRoot = isDesktop
+        ? document.getElementById('scroll-container')
+        : null;
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+          if (visible[0]?.target.id) {
+            setActiveId(visible[0].target.id as SectionId);
+          }
+        },
+        {
+          root: scrollRoot,
+          rootMargin: isDesktop ? '0px -20% 0px -20%' : '-20% 0px -60% 0px',
+          threshold: [0.1, 0.25, 0.5, 0.75],
+        },
+      );
+
+      elements.forEach((el) => observer?.observe(el));
+    };
+
+    setupObserver();
+    mq.addEventListener('change', setupObserver);
+
+    return () => {
+      observer?.disconnect();
+      mq.removeEventListener('change', setupObserver);
+    };
   }, [sections]);
+
+  const scrollToSection = (e: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+    e.preventDefault();
+    setActiveId(id);
+    setMobileOpen(false);
+    window.dispatchEvent(new CustomEvent('portfolio:scroll-to', { detail: { id } }));
+  };
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -88,7 +114,11 @@ export default function Sidebar({ sections }: SidebarProps) {
         >
           <Menu className="size-5" />
         </button>
-        <a href="#home" className="text-sm font-semibold tracking-tight text-foreground">
+        <a
+          href="#home"
+          onClick={(e) => scrollToSection(e, 'home')}
+          className="text-sm font-semibold tracking-tight text-foreground"
+        >
           My Portfolio
         </a>
       </header>
@@ -120,10 +150,7 @@ export default function Sidebar({ sections }: SidebarProps) {
         >
           <a
             href="#home"
-            onClick={() => {
-              setActiveId('home');
-              setMobileOpen(false);
-            }}
+            onClick={(e) => scrollToSection(e, 'home')}
             className={cn(
               'truncate text-sm font-semibold tracking-tight text-foreground',
               collapsed && 'md:hidden',
@@ -169,10 +196,7 @@ export default function Sidebar({ sections }: SidebarProps) {
               <a
                 key={section.id}
                 href={`#${section.id}`}
-                onClick={() => {
-                  setActiveId(section.id);
-                  setMobileOpen(false);
-                }}
+                onClick={(e) => scrollToSection(e, section.id)}
                 aria-current={active ? 'location' : undefined}
                 title={collapsed ? section.label : undefined}
                 className={cn(

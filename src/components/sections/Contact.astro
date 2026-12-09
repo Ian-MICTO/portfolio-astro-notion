@@ -4,37 +4,42 @@ import { getContacts, SECTION_META } from '@/lib/notion';
 const contacts = await getContacts();
 ---
 
-<section id="contact" class="scroll-mt-16 border-t border-border py-12 md:scroll-mt-8 md:py-16">
-	<div class="mb-6">
-		<h2 class="text-xl font-semibold tracking-tight">{SECTION_META.contact.label}</h2>
-		<p class="mt-1 text-sm text-muted-foreground">
-			Get in touch or follow along on these platforms.
-		</p>
-	</div>
+<section
+	id="contact"
+	class="flex min-h-screen w-full min-w-full shrink-0 scroll-mt-16 flex-col border-t border-border px-6 py-12 md:h-screen md:scroll-mt-0 md:overflow-y-auto md:border-t-0 md:border-r md:px-12 md:py-10 md:last:border-r-0"
+>
+	<div class="mx-auto w-full max-w-4xl">
+		<div class="mb-6">
+			<h2 class="text-xl font-semibold tracking-tight">{SECTION_META.contact.label}</h2>
+			<p class="mt-1 text-sm text-muted-foreground">
+				Get in touch or follow along on these platforms.
+			</p>
+		</div>
 
-	{contacts.length > 0 ? (
-		<ul class="divide-y divide-border rounded-lg border border-border bg-background">
-			{contacts.map((contact) => (
-				<li class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-					<span class="font-medium text-foreground">{contact.name}</span>
-					{contact.link ? (
-						<a
-							href={contact.link}
-							target={contact.link.startsWith('mailto:') ? undefined : '_blank'}
-							rel={contact.link.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-							class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-						>
-							{contact.description || contact.link}
-						</a>
-					) : (
-						<span class="text-muted-foreground">{contact.description}</span>
-					)}
-				</li>
-			))}
-		</ul>
-	) : (
-		<p class="text-sm text-muted-foreground">
-			No contacts yet. Add rows to your Notion &ldquo;contacts&rdquo; database.
-		</p>
-	)}
+		{contacts.length > 0 ? (
+			<ul class="divide-y divide-border rounded-lg border border-border bg-background">
+				{contacts.map((contact) => (
+					<li class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+						<span class="font-medium text-foreground">{contact.name}</span>
+						{contact.link ? (
+							<a
+								href={contact.link}
+								target={contact.link.startsWith('mailto:') ? undefined : '_blank'}
+								rel={contact.link.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+								class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+							>
+								{contact.description || contact.link}
+							</a>
+						) : (
+							<span class="text-muted-foreground">{contact.description}</span>
+						)}
+					</li>
+				))}
+			</ul>
+		) : (
+			<p class="text-sm text-muted-foreground">
+				No contacts yet. Add rows to your Notion &ldquo;contacts&rdquo; database.
+			</p>
+		)}
+	</div>
 </section>

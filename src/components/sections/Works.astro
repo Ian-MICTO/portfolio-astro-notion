@@ -5,25 +5,30 @@ import WorkCard from '@/components/WorkCard';
 const works = await getWorks();
 ---
 
-<section id="works" class="scroll-mt-16 border-t border-border py-12 md:scroll-mt-8 md:py-16">
-	<div class="mb-6 flex items-baseline justify-between gap-4">
-		<h2 class="text-xl font-semibold tracking-tight">Works</h2>
-		{works.length > 0 && (
-			<span class="text-xs text-muted-foreground">
-				{works.length} {works.length === 1 ? 'item' : 'items'}
-			</span>
+<section
+	id="works"
+	class="flex min-h-screen w-full min-w-full shrink-0 scroll-mt-16 flex-col border-t border-border px-6 py-12 md:h-screen md:scroll-mt-0 md:overflow-y-auto md:border-t-0 md:border-r md:px-12 md:py-10 md:last:border-r-0"
+>
+	<div class="mx-auto w-full max-w-4xl">
+		<div class="mb-6 flex items-baseline justify-between gap-4">
+			<h2 class="text-xl font-semibold tracking-tight">Works</h2>
+			{works.length > 0 && (
+				<span class="text-xs text-muted-foreground">
+					{works.length} {works.length === 1 ? 'item' : 'items'}
+				</span>
+			)}
+		</div>
+
+		{works.length > 0 ? (
+			<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{works.map((work) => (
+					<WorkCard work={work} />
+				))}
+			</div>
+		) : (
+			<p class="text-sm text-muted-foreground">
+				No works yet. Add rows to your Notion &ldquo;works&rdquo; database.
+			</p>
 		)}
 	</div>
-
-	{works.length > 0 ? (
-		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-			{works.map((work) => (
-				<WorkCard work={work} />
-			))}
-		</div>
-	) : (
-		<p class="text-sm text-muted-foreground">
-			No works yet. Add rows to your Notion &ldquo;works&rdquo; database.
-		</p>
-	)}
 </section>

@@ -4,38 +4,43 @@ import { getComments } from '@/lib/notion';
 const comments = await getComments();
 ---
 
-<section id="comments" class="scroll-mt-16 border-t border-border py-12 md:scroll-mt-8 md:py-16">
-	<div class="mb-6">
-		<h2 class="text-xl font-semibold tracking-tight">Comments</h2>
-	</div>
-
-	{comments.length > 0 ? (
-		<div class="space-y-4">
-			{comments.map((entry) => (
-				<blockquote class="space-y-2 rounded-lg border border-border bg-background p-5">
-					<p class="text-sm leading-relaxed text-foreground">
-						&ldquo;{entry.comment}&rdquo;
-					</p>
-					<footer class="text-xs text-muted-foreground">
-						{entry.profileLink ? (
-							<a
-								href={entry.profileLink}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="underline-offset-4 hover:text-foreground hover:underline"
-							>
-								— {entry.name}
-							</a>
-						) : (
-							<span>— {entry.name}</span>
-						)}
-					</footer>
-				</blockquote>
-			))}
+<section
+	id="comments"
+	class="flex min-h-screen w-full min-w-full shrink-0 scroll-mt-16 flex-col border-t border-border px-6 py-12 md:h-screen md:scroll-mt-0 md:overflow-y-auto md:border-t-0 md:border-r md:px-12 md:py-10 md:last:border-r-0"
+>
+	<div class="mx-auto w-full max-w-4xl">
+		<div class="mb-6">
+			<h2 class="text-xl font-semibold tracking-tight">Comments</h2>
 		</div>
-	) : (
-		<p class="text-sm text-muted-foreground">
-			No comments yet. Add rows to your Notion &ldquo;comments&rdquo; database.
-		</p>
-	)}
+
+		{comments.length > 0 ? (
+			<div class="space-y-4">
+				{comments.map((entry) => (
+					<blockquote class="space-y-2 rounded-lg border border-border bg-background p-5">
+						<p class="text-sm leading-relaxed text-foreground">
+							&ldquo;{entry.comment}&rdquo;
+						</p>
+						<footer class="text-xs text-muted-foreground">
+							{entry.profileLink ? (
+								<a
+									href={entry.profileLink}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="underline-offset-4 hover:text-foreground hover:underline"
+								>
+									— {entry.name}
+								</a>
+							) : (
+								<span>— {entry.name}</span>
+							)}
+						</footer>
+					</blockquote>
+				))}
+			</div>
+		) : (
+			<p class="text-sm text-muted-foreground">
+				No comments yet. Add rows to your Notion &ldquo;comments&rdquo; database.
+			</p>
+		)}
+	</div>
 </section>

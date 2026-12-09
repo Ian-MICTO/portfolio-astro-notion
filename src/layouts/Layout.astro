@@ -28,14 +28,118 @@ const {
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 	</head>
-	<body class="min-h-screen bg-background text-foreground antialiased">
-		<div class="flex min-h-screen flex-col md:flex-row">
+	<body class="min-h-screen bg-background text-foreground antialiased md:h-screen md:overflow-hidden">
+		<div class="flex min-h-screen flex-col md:h-screen md:flex-row md:overflow-hidden">
 			<Sidebar client:load sections={sections} />
-			<main class="min-w-0 flex-1 px-6 md:px-12">
-				<div class="mx-auto max-w-4xl">
-					<slot />
-				</div>
+			<main
+				id="scroll-container"
+				class="no-scrollbar relative flex min-w-0 flex-1 flex-col md:h-screen md:flex-row md:flex-nowrap md:overflow-x-auto md:overflow-y-hidden"
+			>
+				<slot />
 			</main>
 		</div>
+
+		<script>
+			const container = document.getElementById('scroll-container');
+			const DESKTOP_MQ = '(min-width: 768px)';
+
+			if (container) {
+				let targetLeft = container.scrollLeft;
+				let currentLeft = container.scrollLeft;
+				let rafId: number | null = null;
+				const LERP = 0.1;
+
+				const clamp = (val: number) => {
+					const max = Math.max(0, container.scrollWidth - container.clientWidth);
+					return Math.max(0, Math.min(val, max));
+				};
+
+				const animate = () => {
+					currentLeft += (targetLeft - currentLeft) * LERP;
+					if (Math.abs(targetLeft - currentLeft) < 0.5) {
+						container.scrollLeft = targetLeft;
+						currentLeft = targetLeft;
+						rafId = null;
+						return;
+					}
+					container.scrollLeft = currentLeft;
+					rafId = requestAnimationFrame(animate);
+				};
+
+				const startAnimation = () => {
+					if (rafId === null) {
+						currentLeft = container.scrollLeft;
+						rafId = requestAnimationFrame(animate);
+					}
+				};
+
+				// Convert vertical mouse wheel to smooth horizontal scroll on desktop
+				container.addEventListener(
+					'wheel',
+					(e: WheelEvent) => {
+						if (!window.matchMedia(DESKTOP_MQ).matches) return;
+
+						// Allow natural vertical scroll inside a section if it overflows vertically
+						const section = (e.target as HTMLElement | null)?.closest('section');
+						if (section && section.scrollHeight > section.clientHeight + 2) {
+							const atTop = section.scrollTop <= 1;
+							const atBottom =
+								section.scrollTop + section.clientHeight >= section.scrollHeight - 1;
+							const scrollingDown = e.deltaY > 0;
+							const scrollingUp = e.deltaY < 0;
+
+							if (
+								Math.abs(e.deltaY) >= Math.abs(e.deltaX) &&
+								((scrollingDown && !atBottom) || (scrollingUp && !atTop))
+							) {
+								return;
+							}
+						}
+
+						const delta =
+							Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+						if (delta === 0) return;
+
+						e.preventDefault();
+						if (rafId === null) {
+							targetLeft = container.scrollLeft;
+						}
+						targetLeft = clamp(targetLeft + delta);
+						startAnimation();
+					},
+					{ passive: false },
+				);
+
+				// Smooth horizontal scroll when clicking sidebar navigation links
+				window.addEventListener('portfolio:scroll-to', (e: Event) => {
+					const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+					if (!id) return;
+					const targetEl = document.getElementById(id);
+					if (!targetEl) return;
+
+					if (window.matchMedia(DESKTOP_MQ).matches) {
+						targetLeft = clamp(targetEl.offsetLeft);
+						startAnimation();
+					} else {
+						targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+					}
+				});
+
+				// Keep scroll position valid when resizing or collapsing sidebar
+				const syncOnResize = () => {
+					if (!window.matchMedia(DESKTOP_MQ).matches) {
+						if (rafId !== null) {
+							cancelAnimationFrame(rafId);
+							rafId = null;
+						}
+						return;
+					}
+					targetLeft = clamp(container.scrollLeft);
+					currentLeft = targetLeft;
+				};
+
+				window.addEventListener('resize', syncOnResize);
+			}
+		</script>
 	</body>
 </html>

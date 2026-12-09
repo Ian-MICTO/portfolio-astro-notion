@@ -4,34 +4,39 @@ import { getInfos } from '@/lib/notion';
 const infos = await getInfos();
 ---
 
-<section id="info" class="scroll-mt-16 border-t border-border py-12 md:scroll-mt-8 md:py-16">
-	<div class="mb-6">
-		<h2 class="text-xl font-semibold tracking-tight">Info</h2>
-	</div>
+<section
+	id="info"
+	class="flex min-h-screen w-full min-w-full shrink-0 scroll-mt-16 flex-col border-t border-border px-6 py-12 md:h-screen md:scroll-mt-0 md:overflow-y-auto md:border-t-0 md:border-r md:px-12 md:py-10 md:last:border-r-0"
+>
+	<div class="mx-auto w-full max-w-4xl">
+		<div class="mb-6">
+			<h2 class="text-xl font-semibold tracking-tight">Info</h2>
+		</div>
 
-	{infos.length > 0 ? (
-		<div class="divide-y divide-border rounded-lg border border-border bg-background">
-			{infos.map((item) => (
-				<div class="space-y-1.5 p-5">
-					<div class="flex items-center justify-between gap-2">
-						<h3 class="text-sm font-semibold text-foreground">{item.name}</h3>
-						{item.type && (
-							<span class="rounded bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-								{item.type}
-							</span>
+		{infos.length > 0 ? (
+			<div class="divide-y divide-border rounded-lg border border-border bg-background">
+				{infos.map((item) => (
+					<div class="space-y-1.5 p-5">
+						<div class="flex items-center justify-between gap-2">
+							<h3 class="text-sm font-semibold text-foreground">{item.name}</h3>
+							{item.type && (
+								<span class="rounded bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+									{item.type}
+								</span>
+							)}
+						</div>
+						{item.content && (
+							<p class="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+								{item.content}
+							</p>
 						)}
 					</div>
-					{item.content && (
-						<p class="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-							{item.content}
-						</p>
-					)}
-				</div>
-			))}
-		</div>
-	) : (
-		<p class="text-sm text-muted-foreground">
-			No info items yet. Add rows to your Notion &ldquo;infos&rdquo; database.
-		</p>
-	)}
+				))}
+			</div>
+		) : (
+			<p class="text-sm text-muted-foreground">
+				No info items yet. Add rows to your Notion &ldquo;infos&rdquo; database.
+			</p>
+		)}
+	</div>
 </section>
